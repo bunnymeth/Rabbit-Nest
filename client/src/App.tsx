@@ -5,14 +5,26 @@ import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import Home from "./pages/Home";
+import Market from "./pages/Market";
+import AIDecision from "./pages/AIDecision";
+import Trades from "./pages/Trades";
+import Papers from "./pages/Papers";
+import Notifications from "./pages/Notifications";
+import Settings from "./pages/Settings";
 
 function Router() {
-  // make sure to consider if you need authentication for certain routes
   return (
     <Switch>
       <Route path={"/"} component={Home} />
+      <Route path={"/dashboard"} component={Home} />
+      <Route path={"/market"} component={Market} />
+      <Route path={"/ai-decision"} component={AIDecision} />
+      <Route path={"/trades"} component={Trades} />
+      <Route path={"/papers"} component={Papers} />
+      <Route path={"/notifications"} component={Notifications} />
+      <Route path={"/settings"} component={Settings} />
+      <Route path={"/profile"} component={Home} />
       <Route path={"/404"} component={NotFound} />
-      {/* Final fallback route */}
       <Route component={NotFound} />
     </Switch>
   );
