@@ -5,6 +5,8 @@ import { publicProcedure, protectedProcedure, router } from "./_core/trpc";
 import { z } from "zod";
 import { getDb } from "./db";
 import { invokeLLM } from "./_core/llm";
+import { mlStrategyRouter } from "./routers/mlStrategy";
+import { papersRouter } from "./routers/papers";
 
 export const appRouter = router({
   system: systemRouter,
@@ -198,7 +200,7 @@ export const appRouter = router({
       }),
   }),
 
-  // ArXiv Papers
+  // ArXiv Papers (legacy - use arxiv router instead)
   papers: router({
     search: publicProcedure
       .input(z.object({
@@ -310,6 +312,12 @@ export const appRouter = router({
         };
       }),
   }),
+
+  // Machine Learning Strategy
+  mlStrategy: mlStrategyRouter,
+
+  // ArXiv Papers
+  arxiv: papersRouter,
 
   // Notifications
   notifications: router({
