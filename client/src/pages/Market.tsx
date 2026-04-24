@@ -3,9 +3,10 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, AreaChart, Area } from "recharts";
-import { Search, TrendingUp, TrendingDown, Loader2 } from "lucide-react";
-import { useState } from "react";
+import { Search, TrendingUp, TrendingDown, Loader2, RefreshCw } from "lucide-react";
+import { useState, useCallback } from "react";
 import { useStocks, useStockDetail } from "@/hooks/useStocks";
+import { usePolling } from "@/hooks/usePolling";
 
 // Mock data for demonstration
 const mockStocks = [
@@ -29,10 +30,19 @@ const mockChartData = [
 export default function Market() {
   const [selectedStock, setSelectedStock] = useState(mockStocks[0]);
   const [searchQuery, setSearchQuery] = useState("");
+  const [autoRefresh, setAutoRefresh] = useState(true);
   
   // Use real API
-  const { data: apiStocks = [], isLoading: stocksLoading } = useStocks(searchQuery || undefined);
-  const { data: chartData } = useStockDetail(selectedStock.symbol);
+  const { data: apiStocks = [], isLoading: stocksLoading, refetch: refetchStocks } = useStocks(searchQuery || undefined);
+  const { data: chartData, refetch: refetchChart } = useStockDetail(selectedStock.symbol);
+  
+  // Set up auto-refresh polling
+  const handleRefresh = useCallback(() => {
+    refetchStocks();
+    refetchChart();
+  }, [refetchStocks, refetchChart]);
+  
+  usePolling(handleRefresh, 5000, autoRefresh);
   
   const stocks = apiStocks.length > 0 ? apiStocks : mockStocks;
   const filteredStocks = stocks.filter(
@@ -62,6 +72,15 @@ export default function Market() {
             />
             {stocksLoading && <Loader2 className="absolute right-3 top-3 w-5 h-5 animate-spin text-muted-foreground" />}
           </div>
+          <Button variant="outline" size="icon" onClick={handleRefresh} disabled={stocksLoading}>
+            <RefreshCw className="w-4 h-4" />
+          </Button>
+          <Button 
+            variant={autoRefresh ? "default" : "outline"}
+            onClick={() => setAutoRefresh(!autoRefresh)}
+          >
+            {autoRefresh ? "自動更新中" : "自動更新"}
+          </Button>
           <Button variant="outline">進階篩選</Button>
         </div>
 
