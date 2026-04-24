@@ -1,194 +1,174 @@
-import DashboardLayout from "@/components/DashboardLayout";
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, AreaChart, Area } from "recharts";
-import { Search, TrendingUp, TrendingDown, Loader2, RefreshCw } from "lucide-react";
-import { useState, useCallback } from "react";
-import { useStocks, useStockDetail } from "@/hooks/useStocks";
+import React, { useState, useCallback } from "react";
+import { useStocks } from "@/hooks/useStocks";
 import { usePolling } from "@/hooks/usePolling";
-
-// Mock data for demonstration
-const mockStocks = [
-  { symbol: "2330", name: "台積電", price: 625.0, change: 2.5, volume: "45.2M", pe: 18.5 },
-  { symbol: "2454", name: "聯發科", price: 1285.0, change: -1.2, volume: "12.8M", pe: 22.3 },
-  { symbol: "2412", name: "中華電", price: 35.5, change: 0.8, volume: "8.5M", pe: 15.2 },
-  { symbol: "1303", name: "南亞", price: 98.5, change: 3.1, volume: "5.2M", pe: 12.1 },
-  { symbol: "3008", name: "聯發科", price: 1285.0, change: -1.2, volume: "12.8M", pe: 22.3 },
-];
-
-const mockChartData = [
-  { time: "09:00", price: 620, volume: 1200 },
-  { time: "10:00", price: 615, volume: 1500 },
-  { time: "11:00", price: 625, volume: 1800 },
-  { time: "12:00", price: 628, volume: 1400 },
-  { time: "13:00", price: 632, volume: 2000 },
-  { time: "14:00", price: 625, volume: 1600 },
-  { time: "15:00", price: 630, volume: 1900 },
-];
+import { HeatmapDashboard } from "@/components/HeatmapDashboard";
+import { TickerWall } from "@/components/TickerWall";
+import { MarketMicrostructure } from "@/components/MarketMicrostructure";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Zap, RefreshCw, TrendingUp, TrendingDown } from "lucide-react";
 
 export default function Market() {
-  const [selectedStock, setSelectedStock] = useState(mockStocks[0]);
-  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedStock, setSelectedStock] = useState<any>(null);
+  const [activeTab, setActiveTab] = useState<'heatmap' | 'microstructure'>('heatmap');
   const [autoRefresh, setAutoRefresh] = useState(true);
   
-  // Use real API
-  const { data: apiStocks = [], isLoading: stocksLoading, refetch: refetchStocks } = useStocks(searchQuery || undefined);
-  const { data: chartData, refetch: refetchChart } = useStockDetail(selectedStock.symbol);
+  // 使用真實 API
+  const { data: stocks = [], isLoading, refetch } = useStocks() as any;
   
-  // Set up auto-refresh polling
+  // 設置自動刷新輪詢
+  usePolling(refetch, 5000, autoRefresh);
+
   const handleRefresh = useCallback(() => {
-    refetchStocks();
-    refetchChart();
-  }, [refetchStocks, refetchChart]);
-  
-  usePolling(handleRefresh, 5000, autoRefresh);
-  
-  const stocks = apiStocks.length > 0 ? apiStocks : mockStocks;
-  const filteredStocks = stocks.filter(
-    (stock) =>
-      stock.symbol.includes(searchQuery) ||
-      stock.name.includes(searchQuery)
-  );
+    refetch();
+  }, [refetch]);
 
   return (
-    <DashboardLayout>
-      <div className="space-y-6">
-        {/* Header */}
-        <div>
-          <h1 className="text-3xl font-bold text-foreground">即時行情</h1>
-          <p className="text-muted-foreground mt-2">實時台股市場數據與技術分析</p>
-        </div>
+    <div className="space-y-6">
+      {/* 實時行情牆 */}
+      <TickerWall speed="normal" />
 
-        {/* Search and Filters */}
-        <div className="flex gap-4">
-          <div className="flex-1 relative">
-            <Search className="absolute left-3 top-3 w-5 h-5 text-muted-foreground" />
-            <Input
-              placeholder="搜尋股票代號或名稱..."
-              className="pl-10"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-            />
-            {stocksLoading && <Loader2 className="absolute right-3 top-3 w-5 h-5 animate-spin text-muted-foreground" />}
-          </div>
-          <Button variant="outline" size="icon" onClick={handleRefresh} disabled={stocksLoading}>
-            <RefreshCw className="w-4 h-4" />
-          </Button>
-          <Button 
-            variant={autoRefresh ? "default" : "outline"}
-            onClick={() => setAutoRefresh(!autoRefresh)}
+      {/* 頁面標題與控制 */}
+      <div className="flex items-center justify-between">
+        <h1 className="text-3xl font-bold text-gray-800 flex items-center gap-2">
+          <Zap className="text-yellow-500" size={28} />
+          即時行情監控
+        </h1>
+        <div className="flex gap-2">
+          <Button
+            onClick={handleRefresh}
+            variant="outline"
+            className="flex items-center gap-2"
           >
-            {autoRefresh ? "自動更新中" : "自動更新"}
+            <RefreshCw size={18} />
+            刷新
           </Button>
-          <Button variant="outline">進階篩選</Button>
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Stock List */}
-          <div className="lg:col-span-1">
-            <Card className="p-4">
-              <h2 className="font-bold text-lg mb-4">熱門股票</h2>
-              <div className="space-y-2">
-                {filteredStocks.map((stock) => (
-                  <button
-                    key={stock.symbol}
-                    onClick={() => setSelectedStock(stock)}
-                    className={`w-full p-3 rounded-lg text-left transition-colors ${
-                      selectedStock.symbol === stock.symbol
-                        ? "bg-accent text-accent-foreground"
-                        : "bg-muted hover:bg-muted/80"
-                    }`}
-                  >
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <p className="font-semibold">{stock.name}</p>
-                        <p className="text-sm text-muted-foreground">{stock.symbol}</p>
-                      </div>
-                      <div className="text-right">
-                        <p className="font-semibold">${stock.price}</p>
-                        <p className={`text-sm ${stock.change >= 0 ? "text-green-600" : "text-red-600"}`}>
-                          {stock.change > 0 ? "+" : ""}{stock.change}%
-                        </p>
-                      </div>
-                    </div>
-                  </button>
-                ))}
-              </div>
-            </Card>
-          </div>
-
-          {/* Chart and Details */}
-          <div className="lg:col-span-2 space-y-4">
-            {/* Price Chart */}
-            <Card className="p-6">
-              <div className="mb-4">
-                <h2 className="text-xl font-bold text-foreground">{selectedStock.name}</h2>
-                <div className="flex items-center gap-4 mt-2">
-                  <span className="text-3xl font-bold text-foreground">${selectedStock.price}</span>
-                  <span className={`flex items-center gap-1 text-lg font-semibold ${
-                    selectedStock.change >= 0 ? "text-green-600" : "text-red-600"
-                  }`}>
-                    {selectedStock.change > 0 ? <TrendingUp className="w-5 h-5" /> : <TrendingDown className="w-5 h-5" />}
-                    {selectedStock.change > 0 ? "+" : ""}{selectedStock.change}%
-                  </span>
-                </div>
-              </div>
-
-              <ResponsiveContainer width="100%" height={300}>
-                <AreaChart data={chartData?.chartData || mockChartData}>
-                  <defs>
-                    <linearGradient id="colorPrice" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.3} />
-                      <stop offset="95%" stopColor="#3b82f6" stopOpacity={0} />
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
-                  <XAxis dataKey="time" stroke="#9ca3af" />
-                  <YAxis stroke="#9ca3af" />
-                  <Tooltip
-                    contentStyle={{
-                      backgroundColor: "#ffffff",
-                      border: "1px solid #e5e7eb",
-                      borderRadius: "8px",
-                    }}
-                  />
-                  <Area
-                    type="monotone"
-                    dataKey="price"
-                    stroke="#3b82f6"
-                    fillOpacity={1}
-                    fill="url(#colorPrice)"
-                  />
-                </AreaChart>
-              </ResponsiveContainer>
-            </Card>
-
-            {/* Stock Details */}
-            <Card className="p-6">
-              <h3 className="font-bold text-lg mb-4">股票詳情</h3>
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <p className="text-sm text-muted-foreground">成交量</p>
-                  <p className="text-lg font-semibold text-foreground">{selectedStock.volume}</p>
-                </div>
-                <div>
-                  <p className="text-sm text-muted-foreground">本益比</p>
-                  <p className="text-lg font-semibold text-foreground">{selectedStock.pe}</p>
-                </div>
-                <div>
-                  <p className="text-sm text-muted-foreground">開盤價</p>
-                  <p className="text-lg font-semibold text-foreground">${(selectedStock.price * 0.98).toFixed(2)}</p>
-                </div>
-                <div>
-                  <p className="text-sm text-muted-foreground">最高價</p>
-                  <p className="text-lg font-semibold text-foreground">${(selectedStock.price * 1.02).toFixed(2)}</p>
-                </div>
-              </div>
-            </Card>
-          </div>
+          <Button
+            onClick={() => setAutoRefresh(!autoRefresh)}
+            className={autoRefresh ? 'bg-green-600 hover:bg-green-700' : 'bg-gray-600 hover:bg-gray-700'}
+          >
+            {autoRefresh ? '自動刷新 ON' : '自動刷新 OFF'}
+          </Button>
         </div>
       </div>
-    </DashboardLayout>
+
+      {/* 標籤切換 */}
+      <div className="flex gap-2 border-b border-gray-200">
+        <button
+          onClick={() => setActiveTab('heatmap')}
+          className={`px-6 py-3 font-semibold transition-all ${
+            activeTab === 'heatmap'
+              ? 'border-b-2 border-blue-600 text-blue-600'
+              : 'text-gray-600 hover:text-gray-800'
+          }`}
+        >
+          🔥 動態熱力圖
+        </button>
+        <button
+          onClick={() => setActiveTab('microstructure')}
+          className={`px-6 py-3 font-semibold transition-all ${
+            activeTab === 'microstructure'
+              ? 'border-b-2 border-blue-600 text-blue-600'
+              : 'text-gray-600 hover:text-gray-800'
+          }`}
+        >
+          📊 市場微觀結構
+        </button>
+      </div>
+
+      {/* 內容區域 */}
+      {activeTab === 'heatmap' ? (
+        <HeatmapDashboard
+          stocks={stocks}
+          onStockClick={(stock) => setSelectedStock(stock)}
+        />
+      ) : (
+        <MarketMicrostructure symbol={selectedStock?.symbol || '2330'} />
+      )}
+
+      {/* 股票詳情卡片 */}
+      {selectedStock && (
+        <Card className="p-6 bg-gradient-to-r from-blue-50 to-purple-50 border-2 border-blue-200">
+          <div className="flex justify-between items-start mb-4">
+            <div>
+              <h2 className="text-2xl font-bold text-gray-800">
+                {selectedStock.symbol} - {selectedStock.name}
+              </h2>
+              <p className="text-gray-600 mt-1">當前價格：${selectedStock.price?.toFixed(2) || '0.00'}</p>
+            </div>
+            <button
+              onClick={() => setSelectedStock(null)}
+              className="text-gray-500 hover:text-gray-700 text-2xl font-bold"
+            >
+              ✕
+            </button>
+          </div>
+
+          <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
+            <div className="bg-white p-3 rounded-lg">
+              <p className="text-sm text-gray-600 font-medium">漲跌</p>
+              <p className={`text-lg font-bold ${selectedStock.change >= 0 ? 'text-red-600' : 'text-green-600'}`}>
+                {selectedStock.change >= 0 ? '+' : ''}{selectedStock.change?.toFixed(2) || '0.00'}
+              </p>
+            </div>
+            <div className="bg-white p-3 rounded-lg">
+              <p className="text-sm text-gray-600 font-medium">漲幅</p>
+              <p className={`text-lg font-bold ${selectedStock.changePercent >= 0 ? 'text-red-600' : 'text-green-600'}`}>
+                {selectedStock.changePercent >= 0 ? '+' : ''}{selectedStock.changePercent?.toFixed(2) || '0.00'}%
+              </p>
+            </div>
+            <div className="bg-white p-3 rounded-lg">
+              <p className="text-sm text-gray-600 font-medium">成交量</p>
+              <p className="text-lg font-bold text-blue-600">
+                {selectedStock.volume ? (selectedStock.volume / 1000000).toFixed(2) : '0.00'}M
+              </p>
+            </div>
+            <div className="bg-white p-3 rounded-lg">
+              <p className="text-sm text-gray-600 font-medium">波幅</p>
+              <p className="text-lg font-bold text-purple-600">
+                {selectedStock.amplitude?.toFixed(2) || '0.00'}%
+              </p>
+            </div>
+            <div className="bg-white p-3 rounded-lg">
+              <p className="text-sm text-gray-600 font-medium">交易信號</p>
+              <p className={`text-lg font-bold ${
+                selectedStock.signal === 'buy' ? 'text-red-600' :
+                selectedStock.signal === 'sell' ? 'text-green-600' :
+                'text-yellow-600'
+              }`}>
+                {selectedStock.signal === 'buy' ? '買入' :
+                 selectedStock.signal === 'sell' ? '賣出' :
+                 '持有'}
+              </p>
+            </div>
+          </div>
+
+          {/* 操作按鈕 */}
+          <div className="flex gap-3 mt-4">
+            <Button className="bg-red-600 hover:bg-red-700 flex items-center gap-2">
+              <TrendingUp size={18} />
+              買入
+            </Button>
+            <Button className="bg-green-600 hover:bg-green-700 flex items-center gap-2">
+              <TrendingDown size={18} />
+              賣出
+            </Button>
+            <Button variant="outline">
+              加入關注
+            </Button>
+          </div>
+        </Card>
+      )}
+
+      {/* 加載狀態 */}
+      {isLoading && (
+        <div className="text-center py-8">
+          <div className="inline-flex items-center gap-2 text-gray-600">
+            <div className="animate-spin">⏳</div>
+            加載中...
+          </div>
+        </div>
+      )}
+    </div>
   );
 }
