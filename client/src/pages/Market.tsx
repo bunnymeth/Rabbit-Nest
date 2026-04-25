@@ -4,6 +4,7 @@ import { usePolling } from "@/hooks/usePolling";
 import { HeatmapDashboard } from "@/components/HeatmapDashboard";
 import { TickerWall } from "@/components/TickerWall";
 import { MarketMicrostructure } from "@/components/MarketMicrostructure";
+import { StockSearchBar } from "@/components/StockSearchBar";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Zap, RefreshCw, TrendingUp, TrendingDown } from "lucide-react";
@@ -25,6 +26,15 @@ export default function Market() {
 
   return (
     <div className="space-y-6">
+      {/* 股票搜索欄 */}
+      <div className="bg-white p-4 rounded-lg shadow-md">
+        <h2 className="text-lg font-semibold text-gray-800 mb-3">🔍 快速搜索您持有的股票</h2>
+        <StockSearchBar
+          stocks={stocks}
+          onSelectStock={(stock) => setSelectedStock(stock)}
+        />
+      </div>
+
       {/* 實時行情牆 */}
       <TickerWall speed="normal" />
 
