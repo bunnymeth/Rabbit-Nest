@@ -2,6 +2,7 @@ import React, { useState, useCallback } from "react";
 import { useStocks } from "@/hooks/useStocks";
 import { usePolling } from "@/hooks/usePolling";
 import { HeatmapDashboard } from "@/components/HeatmapDashboard";
+import { StockHeatmap } from "@/components/StockHeatmap";
 import { TickerWall } from "@/components/TickerWall";
 import { MarketMicrostructure } from "@/components/MarketMicrostructure";
 import { StockSearchBar } from "@/components/StockSearchBar";
@@ -114,9 +115,9 @@ export default function Market() {
 
       {/* 內容區域 */}
       {activeTab === 'heatmap' ? (
-        <HeatmapDashboard
+        <StockHeatmap
           stocks={stocks}
-          onStockClick={(stock) => setSelectedStock(stock)}
+          onSelectStock={(stock) => setSelectedStock(stock)}
         />
       ) : (
         <MarketMicrostructure symbol={selectedStock?.symbol || '2330'} />

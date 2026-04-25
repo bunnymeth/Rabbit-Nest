@@ -55,17 +55,18 @@ export const appRouter = router({
         };
 
         // 修正：使用 mlStrategy 生成基於技術指標的真實信號
+        // 添加產業分類和市值信息用於熱力圖視覺化
         const mockStocks = [
-          { id: 1, symbol: "2330", name: "台積電", price: 625.0, previousClose: 622.5, change: 2.5, changePercent: 0.40, volume: 45200000, amplitude: 2.5, timestamp: new Date().toISOString() },
-          { id: 2, symbol: "2454", name: "聯發科", price: 1285.0, previousClose: 1300.0, change: -15.0, changePercent: -1.15, volume: 12800000, amplitude: 1.8, timestamp: new Date().toISOString() },
-          { id: 3, symbol: "2412", name: "中華電", price: 35.5, previousClose: 35.2, change: 0.3, changePercent: 0.85, volume: 8500000, amplitude: 1.2, timestamp: new Date().toISOString() },
-          { id: 4, symbol: "1303", name: "南亞", price: 98.5, previousClose: 95.5, change: 3.0, changePercent: 3.14, volume: 5200000, amplitude: 3.5, timestamp: new Date().toISOString() },
-          { id: 5, symbol: "3008", name: "聯發科", price: 1285.0, previousClose: 1300.0, change: -15.0, changePercent: -1.15, volume: 12800000, amplitude: 2.1, timestamp: new Date().toISOString() },
-          { id: 6, symbol: "2498", name: "宏達電", price: 78.5, previousClose: 80.6, change: -2.1, changePercent: -2.60, volume: 5670000, amplitude: 3.1, timestamp: new Date().toISOString() },
-          { id: 7, symbol: "2317", name: "鴻海", price: 32.5, previousClose: 31.3, change: 1.2, changePercent: 3.83, volume: 8920000, amplitude: 4.2, timestamp: new Date().toISOString() },
-          { id: 8, symbol: "2303", name: "華碩", price: 285.0, previousClose: 290.0, change: -5.0, changePercent: -1.72, volume: 9870000, amplitude: 2.8, timestamp: new Date().toISOString() },
-          { id: 9, symbol: "2357", name: "宏碁", price: 28.0, previousClose: 27.2, change: 0.8, changePercent: 2.94, volume: 7650000, amplitude: 3.5, timestamp: new Date().toISOString() },
-          { id: 10, symbol: "2382", name: "廣達", price: 95.5, previousClose: 98.7, change: -3.2, changePercent: -3.24, volume: 6540000, amplitude: 3.8, timestamp: new Date().toISOString() },
+          { id: 1, symbol: "2330", name: "台積電", industry: "半導體", marketCap: 18500000000, price: 625.0, previousClose: 622.5, change: 2.5, changePercent: 0.40, volume: 45200000, amplitude: 2.5, timestamp: new Date().toISOString() },
+          { id: 2, symbol: "2454", name: "聯發科", industry: "半導體", marketCap: 8200000000, price: 1285.0, previousClose: 1300.0, change: -15.0, changePercent: -1.15, volume: 12800000, amplitude: 1.8, timestamp: new Date().toISOString() },
+          { id: 3, symbol: "2412", name: "中華電", industry: "電信", marketCap: 1200000000, price: 35.5, previousClose: 35.2, change: 0.3, changePercent: 0.85, volume: 8500000, amplitude: 1.2, timestamp: new Date().toISOString() },
+          { id: 4, symbol: "1303", name: "南亞", industry: "塑膠", marketCap: 850000000, price: 98.5, previousClose: 95.5, change: 3.0, changePercent: 3.14, volume: 5200000, amplitude: 3.5, timestamp: new Date().toISOString() },
+          { id: 5, symbol: "3008", name: "聯發科", industry: "半導體", marketCap: 8200000000, price: 1285.0, previousClose: 1300.0, change: -15.0, changePercent: -1.15, volume: 12800000, amplitude: 2.1, timestamp: new Date().toISOString() },
+          { id: 6, symbol: "2498", name: "宏達電", industry: "電子", marketCap: 450000000, price: 78.5, previousClose: 80.6, change: -2.1, changePercent: -2.60, volume: 5670000, amplitude: 3.1, timestamp: new Date().toISOString() },
+          { id: 7, symbol: "2317", name: "鴻海", industry: "電子", marketCap: 2100000000, price: 32.5, previousClose: 31.3, change: 1.2, changePercent: 3.83, volume: 8920000, amplitude: 4.2, timestamp: new Date().toISOString() },
+          { id: 8, symbol: "2303", name: "華碩", industry: "電子", marketCap: 1800000000, price: 285.0, previousClose: 290.0, change: -5.0, changePercent: -1.72, volume: 9870000, amplitude: 2.8, timestamp: new Date().toISOString() },
+          { id: 9, symbol: "2357", name: "宏碁", industry: "電子", marketCap: 650000000, price: 28.0, previousClose: 27.2, change: 0.8, changePercent: 2.94, volume: 7650000, amplitude: 3.5, timestamp: new Date().toISOString() },
+          { id: 10, symbol: "2382", name: "廣達", industry: "電子", marketCap: 1950000000, price: 95.5, previousClose: 98.7, change: -3.2, changePercent: -3.24, volume: 6540000, amplitude: 3.8, timestamp: new Date().toISOString() },
         ];
 
         // 為每個股票生成基於技術指標的信號
