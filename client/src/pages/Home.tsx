@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Loader2 } from "lucide-react";
 import { getLoginUrl } from "@/const";
 import DashboardLayout from "@/components/DashboardLayout";
+import { NotificationFeedbackPanel } from "@/components/NotificationFeedbackPanel";
 
 export default function Home() {
   const { user, loading, isAuthenticated } = useAuth();
@@ -44,6 +45,9 @@ export default function Home() {
             <p className="text-muted-foreground mt-2">Your AI-powered trading dashboard</p>
           </div>
         </div>
+
+        {/* 🐰 通知回饋系統 - 顯眼位置 */}
+        <NotificationFeedbackPanel />
 
         {/* Quick Stats */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">

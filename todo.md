@@ -108,3 +108,16 @@
 - [x] 添加搜索建議與自動完成
 - [x] 編寫搜索功能的單元測試
 - [x] 整合搜索功能到 Market 頁面
+
+## 第十五階段：實現蠢萌兔兔報馬仔通知回饋系統
+- [x] 設計「蠢萌的幾何線条兔兔」視覺元素（CuteRabbit 組件）
+- [x] 在 Dashboard 顯眼位置添加「通知回饋系統」開關（Home 頁面）
+- [x] 實現用戶自定義換算物品的設定頁面（NotificationFeedbackPanel）
+- [x] 建立能量換算邏輯與數據模紋（useNotificationFeedback hook）
+- [x] 在 Notifications 頁面集成兔兔報馬仔
+- [x] 實現兔兔的多種表情動画（happy, sad, eating, thinking, excited）
+- [ ] 整合 LINE 推播通知功能
+- [ ] 實現能量統計儀表板
+- [ ] 添加成就徳章系統
+- [x] 編寫兔兔系統的單元測試（useNotificationFeedback.test.ts）
+- [ ] 最优化 LINE 消息格式與用戶体验
