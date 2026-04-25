@@ -13,12 +13,23 @@ export default function Market() {
   const [selectedStock, setSelectedStock] = useState<any>(null);
   const [activeTab, setActiveTab] = useState<'heatmap' | 'microstructure'>('heatmap');
   const [autoRefresh, setAutoRefresh] = useState(true);
+  const [lastUpdateTime, setLastUpdateTime] = useState<Date | null>(null);
   
   // 使用真實 API
   const { data: stocks = [], isLoading, refetch } = useStocks() as any;
   
   // 設置自動刷新輪詢
-  usePolling(refetch, 5000, autoRefresh);
+  usePolling(() => {
+    refetch();
+    setLastUpdateTime(new Date());
+  }, 5000, autoRefresh);
+  
+  // 初始化時設置更新時間
+  React.useEffect(() => {
+    if (stocks && stocks.length > 0) {
+      setLastUpdateTime(new Date());
+    }
+  }, [stocks]);
 
   const handleRefresh = useCallback(() => {
     refetch();
@@ -26,6 +37,21 @@ export default function Market() {
 
   return (
     <div className="space-y-6">
+      {/* 數據來源與更新時間提示 */}
+      <div className="bg-blue-50 border-l-4 border-blue-500 p-4 rounded-r-lg">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <span className="text-sm font-medium text-blue-700">ℹ️ 模擬數據 - 用於演示目的</span>
+            {lastUpdateTime && (
+              <span className="text-xs text-blue-600">
+                最後更新: {lastUpdateTime.toLocaleTimeString('zh-TW')}
+              </span>
+            )}
+          </div>
+          <span className="text-xs text-blue-600">實時更新頻率: 每 5 秒</span>
+        </div>
+      </div>
+
       {/* 股票搜索欄 */}
       <div className="bg-white p-4 rounded-lg shadow-md">
         <h2 className="text-lg font-semibold text-gray-800 mb-3">🔍 快速搜索您持有的股票</h2>

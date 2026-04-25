@@ -134,13 +134,20 @@ export const HeatmapDashboard: React.FC<HeatmapDashboardProps> = ({ stocks, onSt
     setSortedStocks(sorted);
   }, [sortBy, filterSignal, displayStocks]);
 
-  // 計算市場統計
+  // 修正：使用 sortedStocks 計算市場統計（確保統計與顯示同步）
   const stats = {
-    totalStocks: displayStocks.length,
-    gainers: displayStocks.filter(s => s.changePercent > 0).length,
-    losers: displayStocks.filter(s => s.changePercent < 0).length,
-    avgChange: (displayStocks.reduce((sum, s) => sum + s.changePercent, 0) / displayStocks.length).toFixed(2),
+    totalStocks: sortedStocks.length,
+    gainers: sortedStocks.filter(s => s.changePercent > 0).length,
+    losers: sortedStocks.filter(s => s.changePercent < 0).length,
+    avgChange: sortedStocks.length > 0 ? (sortedStocks.reduce((sum, s) => sum + s.changePercent, 0) / sortedStocks.length).toFixed(2) : '0.00',
   };
+
+  // 修正：當 stocks prop 變更時更新 displayStocks
+  React.useEffect(() => {
+    if (stocks && stocks.length > 0) {
+      setDisplayStocks(stocks);
+    }
+  }, [stocks]);
 
   return (
     <div className="space-y-6">
