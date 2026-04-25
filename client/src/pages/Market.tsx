@@ -6,6 +6,7 @@ import { StockHeatmap } from "@/components/StockHeatmap";
 import { TickerWall } from "@/components/TickerWall";
 import { MarketMicrostructure } from "@/components/MarketMicrostructure";
 import { StockSearchBar } from "@/components/StockSearchBar";
+import { ComplianceDisclaimer } from "@/components/ComplianceDisclaimer";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Zap, RefreshCw, TrendingUp, TrendingDown } from "lucide-react";
@@ -122,6 +123,9 @@ export default function Market() {
       ) : (
         <MarketMicrostructure symbol={selectedStock?.symbol || '2330'} />
       )}
+
+      {/* 合規聲明 */}
+      <ComplianceDisclaimer />
 
       {/* 股票詳情卡片 */}
       {selectedStock && (
